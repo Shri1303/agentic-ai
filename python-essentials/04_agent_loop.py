@@ -12,13 +12,29 @@ def add(a: int, b: int) -> int:
     return a + b
 
 
+def multiply(a: int, b: int) -> int:
+    return a * b
+
+
 # FUNCTIONS maps tool names to Python code. TOOLS describes them to the model.
-FUNCTIONS = {"add": add}
+FUNCTIONS = {"add": add, "multiply": multiply}
 TOOLS = [
     {
         "type": "function",
         "name": "add",
         "description": "Add two integers.",
+        "parameters": {
+            "type": "object",
+            "properties": {"a": {"type": "integer"}, "b": {"type": "integer"}},
+            "required": ["a", "b"],
+            "additionalProperties": False,
+        },
+        "strict": True,
+    },
+    {
+        "type": "function",
+        "name": "multiply",
+        "description": "Multiply two integers.",
         "parameters": {
             "type": "object",
             "properties": {"a": {"type": "integer"}, "b": {"type": "integer"}},
@@ -33,12 +49,14 @@ TOOLS = [
 def main():
     load_dotenv(Path(__file__).resolve().parents[1] / ".env")
     if not os.getenv("OPENAI_API_KEY"):
-        raise SystemExit("Set OPENAI_API_KEY in the repository root's .env file.")
+        raise SystemExit(
+            "Set OPENAI_API_KEY in the repository root's .env file.")
 
     client = OpenAI(timeout=30)
     model = os.getenv("OPENAI_MODEL", "gpt-5.4-mini")
     history = [
-        {"role": "user", "content": "Use the add tool twice to calculate (17 + 25) + 8."}
+        {"role": "user",
+            "content": "Use the add and multiply tools to calculate (17 + 25) * 8."}
     ]
 
     for turn in range(5):
